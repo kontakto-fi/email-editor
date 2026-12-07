@@ -14,6 +14,7 @@ import {
   Spacer, SpacerPropsSchema,
   Text, TextPropsSchema
 } from '../../blocks';
+import { BlockRenderModeProvider } from '../../blocks/helpers/render-mode';
 
 // Import from our local core
 import {
@@ -123,11 +124,23 @@ const BaseReaderBlock = buildBlockComponent(READER_DICTIONARY);
 export type TReaderProps = {
   document: Record<string, z.infer<typeof ReaderBlockSchema>>;
   rootBlockId: string;
+  /**
+   * DANGEROUS. By default the Reader sanitises Html block contents and
+   * markdown, drops unsafe link URLs and contains each Html block in its own
+   * box, because it renders into the host page on the host's origin. Set this
+   * only when the Reader is mounted inside a sandboxed iframe (`sandbox=""`,
+   * no allow-same-origin) and you want the author's raw HTML for fidelity.
+   */
+  dangerouslyRenderUnsanitizedHtml?: boolean;
 };
-export default function Reader({ document, rootBlockId }: TReaderProps) {
-  return (
+export default function Reader({ document, rootBlockId, dangerouslyRenderUnsanitizedHtml }: TReaderProps) {
+  const content = (
     <ReaderContext.Provider value={document}>
       <ReaderBlock id={rootBlockId} />
     </ReaderContext.Provider>
   );
+  if (dangerouslyRenderUnsanitizedHtml) {
+    return <BlockRenderModeProvider value="export">{content}</BlockRenderModeProvider>;
+  }
+  return content;
 } 

@@ -1,6 +1,7 @@
 import React from 'react';
 import { renderToStaticMarkup as baseRenderToStaticMarkup } from 'react-dom/server';
 
+import { BlockRenderModeProvider } from '../../blocks/helpers/render-mode';
 import { evaluateHandlebars, type HandlebarsContext } from '../handlebars';
 import { Reader, type TReaderDocument } from '../reader';
 
@@ -32,7 +33,12 @@ export default function renderToStaticMarkup(document: TReaderDocument, { rootBl
     baseRenderToStaticMarkup(
       <html>
         <body>
-          <Reader document={document} rootBlockId={rootBlockId} />
+          {/* Export: the author's HTML is emitted as written (conditional
+              comments, <style> blocks, ...). Display sanitising applies only
+              to what is rendered into a live DOM. */}
+          <BlockRenderModeProvider value="export">
+            <Reader document={document} rootBlockId={rootBlockId} />
+          </BlockRenderModeProvider>
         </body>
       </html>
     );

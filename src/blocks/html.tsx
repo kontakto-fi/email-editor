@@ -1,5 +1,8 @@
-import React, { CSSProperties } from 'react';
+import React, { CSSProperties, useMemo } from 'react';
 import { z } from 'zod';
+
+import { useSanitizeForDisplay } from './helpers/render-mode';
+import { DISPLAY_CONTAINMENT_STYLE, sanitizeHtmlForDisplay } from './helpers/sanitize-for-display';
 
 const FONT_FAMILY_SCHEMA = z
   .enum([
@@ -93,10 +96,18 @@ export function Html({ style, props }: HtmlProps) {
     textAlign: style?.textAlign ?? undefined,
     padding: getPadding(style?.padding),
   };
-  if (!children) {
+  const sanitize = useSanitizeForDisplay();
+  const html = useMemo(
+    () => (sanitize && children ? sanitizeHtmlForDisplay(children, { styleBlocks: 'scope' }) : children),
+    [sanitize, children]
+  );
+  if (!html) {
     return <div style={cssStyle} />;
   }
-  return <div style={cssStyle} dangerouslySetInnerHTML={{ __html: children }} />;
+  // Displayed in a browser: sanitised and contained. Exported
+  // (renderToStaticMarkup): the author's HTML, unchanged.
+  const blockStyle = sanitize ? { ...cssStyle, ...DISPLAY_CONTAINMENT_STYLE } : cssStyle;
+  return <div style={blockStyle} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 export default Html;

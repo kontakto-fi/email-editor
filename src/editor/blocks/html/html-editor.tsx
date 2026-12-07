@@ -1,5 +1,6 @@
-import React, { useState, useEffect, CSSProperties } from 'react';
+import React, { useState, useEffect, CSSProperties, useMemo } from 'react';
 import { HtmlProps } from '@blocks';
+import { DISPLAY_CONTAINMENT_STYLE, sanitizeHtmlForDisplay } from '@blocks/helpers/sanitize-for-display';
 import { useCurrentBlockId } from '@editor/editor-block';
 import { setDocument, setLastFocusedEditable, useSelectedBlockId } from '@editor/editor-context';
 
@@ -10,6 +11,7 @@ export default function HtmlEditor({ style, props }: HtmlProps) {
 
   const contents = props?.contents ?? '';
   const [localContents, setLocalContents] = useState(contents);
+  const displayHtml = useMemo(() => sanitizeHtmlForDisplay(contents, { styleBlocks: 'scope' }), [contents]);
 
   useEffect(() => {
     setLocalContents(contents);
@@ -96,8 +98,10 @@ export default function HtmlEditor({ style, props }: HtmlProps) {
     );
   }
 
-  if (!contents) {
+  if (!displayHtml) {
     return <div style={cssStyle} />;
   }
-  return <div style={cssStyle} dangerouslySetInnerHTML={{ __html: contents }} />;
+  // The canvas lives in the host page: show the author's HTML sanitised and
+  // contained. The stored contents (and the exported email) stay as written.
+  return <div style={{ ...cssStyle, ...DISPLAY_CONTAINMENT_STYLE }} dangerouslySetInnerHTML={{ __html: displayHtml }} />;
 }
