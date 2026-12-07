@@ -151,6 +151,53 @@ evaluateHandlebars('Hello {{upper name}}', { name: 'world' }); // → "Hello WOR
 
 Backwards compat: templates using only simple `{{placeholder}}` substitution render identically whether Handlebars is invoked or not, so existing consumers can opt in gradually.
 
+#### Security: displayed vs. exported HTML
+
+Templates are written by people, and an Html block (or markdown text) can hold
+any HTML. The editor canvas, the editor's Preview tab and a `<Reader>` you mount
+yourself all render the template **into your page, on your origin**. So the
+package follows one rule:
+
+**What is displayed in a browser is sanitised. What is exported is the author's HTML.**
+
+- **Displayed** (editor canvas, Preview tab, `<Reader>` in a DOM): Html block
+  contents and markdown go through DOMPurify with an email allow-list (tables,
+  inline styles, images, links, basic formatting, the presentational attributes
+  Outlook needs). Scripts, event handlers, `form`/`input`/`button`/`select`/
+  `textarea`/`label`, `iframe`/`frame`/`object`/`embed`/`applet`, `meta`,
+  `base`, `link`, SVG and MathML are removed, and so are `javascript:`/`data:`
+  link URLs (`data:` images stay). Links open in a new tab with
+  `rel="noopener noreferrer"`. `id`/`name` values get a `user-content-` prefix.
+  `position: fixed`/`sticky` is dropped from inline styles. An Html block's
+  `<style>` blocks are kept but rewritten to apply only inside that block
+  (`@import`, `@font-face`, `@keyframes` and other global at-rules are dropped).
+  Each block is a clipping, containing box (`contain: inline-size layout paint`),
+  so nothing inside it can cover or take clicks from your UI. Button and Image
+  link URLs that are not safe are not rendered as links. Clicking a link in the
+  editor canvas selects the block and does not follow the link.
+- **Exported** (`renderToStaticMarkup`, the `html` in the save payload,
+  `onTestSend`): unchanged author HTML, including Outlook conditional comments
+  and `<style>` blocks, because the email needs them.
+
+Never insert exported HTML into your own page (`innerHTML`,
+`dangerouslySetInnerHTML`). To preview it at full fidelity, use a sandboxed
+iframe with no permissions:
+
+```tsx
+<iframe sandbox="" srcDoc={renderToStaticMarkup(doc, { rootBlockId: 'root' })} title="Email preview" />
+```
+
+If you mount `<Reader>` inside such a sandboxed iframe yourself and want raw
+fidelity there, set `dangerouslyRenderUnsanitizedHtml` on it. Never set it on a
+Reader that renders into your own page. If you render `<Reader>` to a string
+with `react-dom/server` yourself (in a browser) to build the email, pass the
+same prop, or use `renderToStaticMarkup`, which already does. Server-side
+rendering without a DOM can't sanitise and outputs the author's HTML, so treat
+that output as export output.
+
+A strict Content-Security-Policy on your host page is still recommended as
+defence in depth.
+
 #### Image upload and library (BYO backend)
 
 The editor delegates image storage to the consumer through three optional callbacks. When omitted, the corresponding UI is hidden and URL paste remains the fallback.
