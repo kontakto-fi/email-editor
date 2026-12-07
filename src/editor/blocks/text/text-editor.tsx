@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, CSSProperties } from 'react';
 import { TextProps, TextPropsDefaults, renderMarkdownString } from '@blocks';
+import { DISPLAY_CONTAINMENT_STYLE, sanitizeHtmlForDisplay } from '@blocks/helpers/sanitize-for-display';
 import { useCurrentBlockId } from '@editor/editor-block';
 import { setDocument, setLastFocusedEditable, useDocument, useSelectedBlockId } from '@editor/editor-context';
 
@@ -209,8 +210,8 @@ export default function TextEditor({ style, props }: TextProps) {
     return (
       <div
         ref={displayRef}
-        style={wStyle}
-        dangerouslySetInnerHTML={{ __html: renderMarkdownString(textContent) }}
+        style={{ ...wStyle, ...DISPLAY_CONTAINMENT_STYLE }}
+        dangerouslySetInnerHTML={{ __html: sanitizeHtmlForDisplay(renderMarkdownString(textContent)) }}
       />
     );
   }

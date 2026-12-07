@@ -1,6 +1,9 @@
 import React, { CSSProperties } from 'react';
 import { z } from 'zod';
 
+import { useSanitizeForDisplay } from './helpers/render-mode';
+import { sanitizeUrlForDisplay } from './helpers/sanitize-for-display';
+
 const PADDING_SCHEMA = z
   .object({
     top: z.number(),
@@ -51,7 +54,10 @@ export function Image({ style, props }: ImageProps) {
     textAlign: style?.textAlign ?? undefined,
   };
 
-  const linkHref = props?.linkHref ?? null;
+  const sanitize = useSanitizeForDisplay();
+  const authorLinkHref = props?.linkHref ?? null;
+  // Display: drop javascript:/data: link targets; export: author's URL as is.
+  const linkHref = sanitize ? (sanitizeUrlForDisplay(authorLinkHref) ?? null) : authorLinkHref;
   const width = props?.width ?? undefined;
   const height = props?.height ?? undefined;
 
@@ -80,7 +86,12 @@ export function Image({ style, props }: ImageProps) {
 
   return (
     <div style={sectionStyle}>
-      <a href={linkHref} style={{ textDecoration: 'none' }} target="_blank">
+      <a
+        href={linkHref}
+        style={{ textDecoration: 'none' }}
+        target="_blank"
+        rel={sanitize ? 'noopener noreferrer' : undefined}
+      >
         {imageElement}
       </a>
     </div>

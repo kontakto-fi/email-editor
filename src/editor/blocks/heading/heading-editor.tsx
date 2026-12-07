@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, CSSProperties } from 'react';
 import { HeadingProps, HeadingPropsDefaults, renderInlineMarkdownString } from '@blocks';
+import { DISPLAY_CONTAINMENT_STYLE, sanitizeHtmlForDisplay } from '@blocks/helpers/sanitize-for-display';
 import { useCurrentBlockId } from '@editor/editor-block';
 import { setDocument, setLastFocusedEditable, useDocument, useSelectedBlockId } from '@editor/editor-context';
 
@@ -219,8 +220,8 @@ export default function HeadingEditor({ style, props }: HeadingProps) {
   } = isMarkdown
     ? {
         ref: displayRef,
-        style: hStyle,
-        dangerouslySetInnerHTML: { __html: renderInlineMarkdownString(textContent) },
+        style: { ...hStyle, ...DISPLAY_CONTAINMENT_STYLE },
+        dangerouslySetInnerHTML: { __html: sanitizeHtmlForDisplay(renderInlineMarkdownString(textContent)) },
       }
     : { ref: displayRef, style: hStyle, children: textContent };
 

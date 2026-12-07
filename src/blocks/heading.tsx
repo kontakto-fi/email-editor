@@ -1,6 +1,8 @@
 import React, { CSSProperties, useMemo } from 'react';
 import { z } from 'zod';
 
+import { useSanitizeForDisplay } from './helpers/render-mode';
+import { DISPLAY_CONTAINMENT_STYLE, sanitizeHtmlForDisplay } from './helpers/sanitize-for-display';
 import { renderInlineMarkdownString } from './text';
 
 const COLOR_SCHEMA = z
@@ -111,9 +113,17 @@ export function Heading({ props, style }: HeadingProps) {
     fontSize: getFontSize(level),
     padding: getPadding(style?.padding),
   };
-  const html = useMemo(() => (isMarkdown ? renderInlineMarkdownString(text) : null), [isMarkdown, text]);
+  const sanitize = useSanitizeForDisplay();
+  const html = useMemo(() => {
+    if (!isMarkdown) return null;
+    const rendered = renderInlineMarkdownString(text);
+    return sanitize ? sanitizeHtmlForDisplay(rendered) : rendered;
+  }, [isMarkdown, text, sanitize]);
   const renderProps = isMarkdown
-    ? { style: hStyle, dangerouslySetInnerHTML: { __html: html ?? '' } }
+    ? {
+        style: sanitize ? { ...hStyle, ...DISPLAY_CONTAINMENT_STYLE } : hStyle,
+        dangerouslySetInnerHTML: { __html: html ?? '' },
+      }
     : { style: hStyle, children: text };
   switch (level) {
     case 'h1':

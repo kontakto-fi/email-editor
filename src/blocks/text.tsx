@@ -3,6 +3,9 @@ import { marked, Renderer } from 'marked';
 import React, { CSSProperties, useMemo } from 'react';
 import { z } from 'zod';
 
+import { useSanitizeForDisplay } from './helpers/render-mode';
+import { DISPLAY_CONTAINMENT_STYLE, sanitizeHtmlForDisplay } from './helpers/sanitize-for-display';
+
 // EmailMarkdown Component
 const ALLOWED_TAGS = [
   'a',
@@ -140,9 +143,16 @@ type EmailMarkdownProps = {
   markdown: string;
 };
 
-function EmailMarkdown({ markdown, ...props }: EmailMarkdownProps) {
-  const data = useMemo(() => renderMarkdownString(markdown), [markdown]);
-  return <div {...props} dangerouslySetInnerHTML={{ __html: data }} />;
+function EmailMarkdown({ markdown, style }: EmailMarkdownProps) {
+  const sanitize = useSanitizeForDisplay();
+  const data = useMemo(() => {
+    // renderMarkdownString's own sanitiser is part of the exported email and
+    // stays as is; in a live DOM the display sanitiser is applied on top.
+    const html = renderMarkdownString(markdown);
+    return sanitize ? sanitizeHtmlForDisplay(html) : html;
+  }, [markdown, sanitize]);
+  const wStyle = sanitize ? { ...style, ...DISPLAY_CONTAINMENT_STYLE } : style;
+  return <div style={wStyle} dangerouslySetInnerHTML={{ __html: data }} />;
 }
 
 // Text Component

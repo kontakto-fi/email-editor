@@ -1,6 +1,9 @@
 import React, { CSSProperties } from 'react';
 import { z } from 'zod';
 
+import { useSanitizeForDisplay } from './helpers/render-mode';
+import { sanitizeUrlForDisplay } from './helpers/sanitize-for-display';
+
 const FONT_FAMILY_SCHEMA = z
   .enum([
     'MODERN_SANS',
@@ -133,6 +136,11 @@ export const ButtonPropsDefaults = {
 export function Button({ style, props }: ButtonProps) {
   const text = props?.text ?? ButtonPropsDefaults.text;
   const url = props?.url ?? ButtonPropsDefaults.url;
+  // In a live DOM a javascript:/data: URL must not become a clickable link on
+  // the host's origin; the exported email keeps the author's URL.
+  const sanitize = useSanitizeForDisplay();
+  const href = sanitize ? sanitizeUrlForDisplay(url) : url;
+  const rel = sanitize ? 'noopener noreferrer' : undefined;
   const fullWidth = props?.fullWidth ?? ButtonPropsDefaults.fullWidth;
   const buttonTextColor = props?.buttonTextColor ?? ButtonPropsDefaults.buttonTextColor;
   const buttonBackgroundColor = props?.buttonBackgroundColor ?? ButtonPropsDefaults.buttonBackgroundColor;
@@ -160,7 +168,7 @@ export function Button({ style, props }: ButtonProps) {
 
   return (
     <div style={wrapperStyle}>
-      <a href={url} style={linkStyle} target="_blank">
+      <a href={href} style={linkStyle} target="_blank" rel={rel}>
         <span
           dangerouslySetInnerHTML={{
             __html: `<!--[if mso]><i style="letter-spacing: ${padding[1]}px;mso-font-width:-100%;mso-text-raise:${textRaise}" hidden>&nbsp;</i><![endif]-->`,
