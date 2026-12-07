@@ -82,6 +82,12 @@ export default function EditorBlockWrapper({ children }: TEditorBlockWrapperProp
         setMouseInside(false);
       }}
       onClick={(ev) => {
+        // Clicking a link inside the canvas selects the block; it must not
+        // navigate the host page or open the link while editing.
+        const target = ev.target as Element | null;
+        if (target && typeof target.closest === 'function' && target.closest('a[href]')) {
+          ev.preventDefault();
+        }
         setSelectedBlockId(blockId);
         ev.stopPropagation();
       }}
