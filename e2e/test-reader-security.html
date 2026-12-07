@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1200" />
+    <title>reader-security test</title>
+    <style>
+      html, body { margin: 0; }
+      #host-bar { position: fixed; right: 0; bottom: 0; z-index: 1500; background: #fff; padding: 8px; }
+    </style>
+  </head>
+  <body>
+    <div id="host-bar">
+      <button id="ee-host-button" type="button">Host action</button>
+      <input id="ee-host-input" />
+      <span class="ee-host-target">host target</span>
+    </div>
+    <div id="root"></div>
+    <script type="module" src="./test-reader-security.tsx"></script>
+  </body>
+</html>
