@@ -1,3 +1,19 @@
+# [2.14.0](https://github.com/kontakto-fi/email-editor/compare/v2.13.0...v2.14.0) (2026-12-17)
+
+
+### Bug Fixes
+
+* **button:** add https:// to button and image link urls that have no scheme ([66a9e15](https://github.com/kontakto-fi/email-editor/commit/66a9e15b1d500db516ca5e6c68a26a62f92ddb49))
+* **editor:** do not follow links clicked in the canvas ([15feb3e](https://github.com/kontakto-fi/email-editor/commit/15feb3e0f820540e24d13e7f629d0c0a2adc0570))
+* **html:** sanitise and contain html block contents when displayed ([65d3784](https://github.com/kontakto-fi/email-editor/commit/65d378438408998943486ade3d2c1221990efcb0))
+* **otp:** show alignment changes in editor view ([a6e7c9a](https://github.com/kontakto-fi/email-editor/commit/a6e7c9a377f0071a3721b673679a5bb4bc90e971))
+* **text:** harden markdown, button and image links when displayed ([b5454e4](https://github.com/kontakto-fi/email-editor/commit/b5454e4c03dbf11c5bb0a0655c0242889a64caf4))
+
+
+### Features
+
+* **links:** add global link and visited link colors for text and heading links ([5d2b988](https://github.com/kontakto-fi/email-editor/commit/5d2b988bb3c041c4001da8f920316a3fe1604e0f))
+
 # [2.13.0](https://github.com/kontakto-fi/email-editor/compare/v2.12.0...v2.13.0) (2026-05-07)
 
 
