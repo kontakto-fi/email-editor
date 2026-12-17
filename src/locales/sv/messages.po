@@ -433,6 +433,12 @@ msgstr "Canvaskantfärg"
 msgid "global.canvas-border-radius"
 msgstr "Canvaskantradie"
 
+msgid "global.link-color"
+msgstr "Länkfärg"
+
+msgid "global.visited-link-color"
+msgstr "Färg på besökt länk"
+
 msgid "field.content"
 msgstr "Innehåll"
 

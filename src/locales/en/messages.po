@@ -433,6 +433,12 @@ msgstr "Canvas border color"
 msgid "global.canvas-border-radius"
 msgstr "Canvas border radius"
 
+msgid "global.link-color"
+msgstr "Link color"
+
+msgid "global.visited-link-color"
+msgstr "Visited link color"
+
 msgid "field.content"
 msgstr "Content"
 

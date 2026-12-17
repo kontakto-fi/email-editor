@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, CSSProperties } from 'react';
 import { TextProps, TextPropsDefaults, renderMarkdownString } from '@blocks';
+import { useLinkColors } from '@blocks/helpers/link-colors';
 import { DISPLAY_CONTAINMENT_STYLE, sanitizeHtmlForDisplay } from '@blocks/helpers/sanitize-for-display';
 import { useCurrentBlockId } from '@editor/editor-block';
 import { setDocument, setLastFocusedEditable, useDocument, useSelectedBlockId } from '@editor/editor-context';
@@ -72,6 +73,7 @@ function getPadding(padding: any) {
 
 export default function TextEditor({ style, props }: TextProps) {
   const blockId = useCurrentBlockId();
+  const { linkColor } = useLinkColors();
   const selectedBlockId = useSelectedBlockId();
   const document = useDocument();
   const isSelected = selectedBlockId === blockId;
@@ -211,7 +213,7 @@ export default function TextEditor({ style, props }: TextProps) {
       <div
         ref={displayRef}
         style={{ ...wStyle, ...DISPLAY_CONTAINMENT_STYLE }}
-        dangerouslySetInnerHTML={{ __html: sanitizeHtmlForDisplay(renderMarkdownString(textContent)) }}
+        dangerouslySetInnerHTML={{ __html: sanitizeHtmlForDisplay(renderMarkdownString(textContent, { linkColor })) }}
       />
     );
   }

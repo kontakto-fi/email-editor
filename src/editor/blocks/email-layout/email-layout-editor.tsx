@@ -1,4 +1,6 @@
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
+
+import { getLinkColors, LinkColorsProvider } from '@blocks/helpers/link-colors';
 
 import { useCurrentBlockId } from '@editor/editor-block';
 import { replaceDocument, setDocument, setSelectedBlockId, useDocument, useSelectedBlockId } from '@editor/editor-context';
@@ -157,7 +159,13 @@ export default function EmailLayoutEditor(props: EmailLayoutProps) {
     margin: '0',
   };
 
+  // Only the link colour shows on the canvas: links are not followed here, so
+  // there is no visited state to style.
+  const { linkColor } = getLinkColors(props);
+  const linkColors = useMemo(() => ({ linkColor }), [linkColor]);
+
   const editorChildren = (
+    <LinkColorsProvider value={linkColors}>
     <EditorChildrenIds
       childrenIds={childrenIds}
       parentRef={{ kind: 'EmailLayout', parentId: 'root' }}
@@ -175,6 +183,7 @@ export default function EmailLayoutEditor(props: EmailLayoutProps) {
         setSelectedBlockId(blockId);
       }}
     />
+    </LinkColorsProvider>
   );
 
   // Editor-only chrome: framing around the 600-px canvas on wide screens.

@@ -1,12 +1,13 @@
 import React from 'react';
 
+import { getLinkColors, getVisitedLinkCss, LinkColorsProvider } from '@blocks/helpers/link-colors';
 import { ReaderBlock } from '@email-builder/reader/core';
 
 import { EmailLayoutProps } from './email-layout-props-schema';
 
 /**
  * EmailLayout Reader component
- * 
+ *
  * This is the top-level component for email templates.
  * It provides the overall structure and styling for emails,
  * including responsiveness and proper email client support.
@@ -55,52 +56,62 @@ export default function EmailLayoutReader(props: EmailLayoutProps) {
     margin: '0',
   };
 
+  const linkColors = getLinkColors(props);
+  const visitedLinkCss = getVisitedLinkCss(linkColors);
+  const visitedLinkStyle = visitedLinkCss ? <style>{visitedLinkCss}</style> : null;
+
   if (props.backdropDisabled) {
     return (
-      <div style={baseStyle}>
-        {childrenIds.map((childId) => (
-          <ReaderBlock key={childId} id={childId} />
-        ))}
-      </div>
+      <LinkColorsProvider value={linkColors}>
+        <div style={baseStyle}>
+          {visitedLinkStyle}
+          {childrenIds.map((childId) => (
+            <ReaderBlock key={childId} id={childId} />
+          ))}
+        </div>
+      </LinkColorsProvider>
     );
   }
 
   return (
-    <div
-      style={{
-        ...baseStyle,
-        backgroundColor: props.backdropColor ?? '#F5F5F5',
-        padding: '32px 0',
-        minHeight: '100%',
-        width: '100%',
-      }}
-    >
-      <table
-        align="center"
-        width="100%"
+    <LinkColorsProvider value={linkColors}>
+      <div
         style={{
-          margin: '0 auto',
-          maxWidth: '600px',
-          backgroundColor: props.canvasColor ?? '#FFFFFF',
-          borderRadius: props.borderRadius ?? undefined,
-          overflow: props.borderRadius ? 'hidden' : undefined,
-          border: getBorder(props),
+          ...baseStyle,
+          backgroundColor: props.backdropColor ?? '#F5F5F5',
+          padding: '32px 0',
+          minHeight: '100%',
+          width: '100%',
         }}
-        role="presentation"
-        cellSpacing="0"
-        cellPadding="0"
-        border={0}
       >
-        <tbody>
-          <tr style={{ width: '100%' }}>
-            <td>
-              {childrenIds.map((childId) => (
-                <ReaderBlock key={childId} id={childId} />
-              ))}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+        {visitedLinkStyle}
+        <table
+          align="center"
+          width="100%"
+          style={{
+            margin: '0 auto',
+            maxWidth: '600px',
+            backgroundColor: props.canvasColor ?? '#FFFFFF',
+            borderRadius: props.borderRadius ?? undefined,
+            overflow: props.borderRadius ? 'hidden' : undefined,
+            border: getBorder(props),
+          }}
+          role="presentation"
+          cellSpacing="0"
+          cellPadding="0"
+          border={0}
+        >
+          <tbody>
+            <tr style={{ width: '100%' }}>
+              <td>
+                {childrenIds.map((childId) => (
+                  <ReaderBlock key={childId} id={childId} />
+                ))}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </LinkColorsProvider>
   );
-} 
+}

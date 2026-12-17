@@ -3,6 +3,7 @@ import { marked, Renderer } from 'marked';
 import React, { CSSProperties, useMemo } from 'react';
 import { z } from 'zod';
 
+import { type LinkColors, useLinkColors, VISITED_LINKS_CLASS } from './helpers/link-colors';
 import { useSanitizeForDisplay } from './helpers/render-mode';
 import { DISPLAY_CONTAINMENT_STYLE, sanitizeHtmlForDisplay } from './helpers/sanitize-for-display';
 
@@ -71,7 +72,20 @@ function sanitizer(html: string): string {
   });
 }
 
+export type RenderMarkdownOptions = {
+  /** Colour set inline on every link the markdown produces (`#RRGGBB`). */
+  linkColor?: string | null;
+};
+
 class CustomRenderer extends Renderer {
+  private readonly linkStyle: string;
+
+  constructor(options?: RenderMarkdownOptions) {
+    super();
+    const linkColor = options?.linkColor;
+    this.linkStyle = linkColor && /^#[0-9a-fA-F]{6}$/.test(linkColor) ? ` style="color:${linkColor}"` : '';
+  }
+
   table(header: string, body: string) {
     return `<table width="100%">
 <thead>
@@ -83,9 +97,9 @@ ${body}</tbody>
 
   link(href: string, title: string | null, text: string) {
     if (!title) {
-      return `<a href="${href}" target="_blank">${text}</a>`;
+      return `<a href="${href}" target="_blank"${this.linkStyle}>${text}</a>`;
     }
-    return `<a href="${href}" title="${title}" target="_blank">${text}</a>`;
+    return `<a href="${href}" title="${title}" target="_blank"${this.linkStyle}>${text}</a>`;
   }
 
   // Give paragraphs an explicit bottom margin that matches a blank line in the
@@ -108,14 +122,14 @@ ${body}</tbody>
   }
 }
 
-export function renderMarkdownString(str: string): string {
+export function renderMarkdownString(str: string, options?: RenderMarkdownOptions): string {
   const html = marked.parse(str, {
     async: false,
     breaks: true,
     gfm: true,
     pedantic: false,
     silent: false,
-    renderer: new CustomRenderer(),
+    renderer: new CustomRenderer(options),
   });
   if (typeof html !== 'string') {
     throw new Error('marked.parse did not return a string');
@@ -123,14 +137,14 @@ export function renderMarkdownString(str: string): string {
   return sanitizer(html);
 }
 
-export function renderInlineMarkdownString(str: string): string {
+export function renderInlineMarkdownString(str: string, options?: RenderMarkdownOptions): string {
   const html = marked.parseInline(str, {
     async: false,
     breaks: true,
     gfm: true,
     pedantic: false,
     silent: false,
-    renderer: new CustomRenderer(),
+    renderer: new CustomRenderer(options),
   });
   if (typeof html !== 'string') {
     throw new Error('marked.parseInline did not return a string');
@@ -143,16 +157,29 @@ type EmailMarkdownProps = {
   markdown: string;
 };
 
+/** Class for the element wrapping rendered markdown, present only when a visited colour is set. */
+export function getMarkdownWrapperClassName({ visitedLinkColor }: LinkColors): string | undefined {
+  return visitedLinkColor ? VISITED_LINKS_CLASS : undefined;
+}
+
 function EmailMarkdown({ markdown, style }: EmailMarkdownProps) {
   const sanitize = useSanitizeForDisplay();
+  const linkColors = useLinkColors();
+  const { linkColor } = linkColors;
   const data = useMemo(() => {
     // renderMarkdownString's own sanitiser is part of the exported email and
     // stays as is; in a live DOM the display sanitiser is applied on top.
-    const html = renderMarkdownString(markdown);
+    const html = renderMarkdownString(markdown, { linkColor });
     return sanitize ? sanitizeHtmlForDisplay(html) : html;
-  }, [markdown, sanitize]);
+  }, [markdown, sanitize, linkColor]);
   const wStyle = sanitize ? { ...style, ...DISPLAY_CONTAINMENT_STYLE } : style;
-  return <div style={wStyle} dangerouslySetInnerHTML={{ __html: data }} />;
+  return (
+    <div
+      className={getMarkdownWrapperClassName(linkColors)}
+      style={wStyle}
+      dangerouslySetInnerHTML={{ __html: data }}
+    />
+  );
 }
 
 // Text Component

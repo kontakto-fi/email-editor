@@ -433,6 +433,12 @@ msgstr "Kankaan reunan väri"
 msgid "global.canvas-border-radius"
 msgstr "Kankaan reunan pyöristys"
 
+msgid "global.link-color"
+msgstr "Linkin väri"
+
+msgid "global.visited-link-color"
+msgstr "Vieraillun linkin väri"
+
 msgid "field.content"
 msgstr "Sisältö"
 

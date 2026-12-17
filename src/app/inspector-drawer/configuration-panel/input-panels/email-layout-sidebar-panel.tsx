@@ -79,6 +79,16 @@ export default function EmailLayoutSidebarFields({ data, setData }: EmailLayoutS
         defaultValue={data.textColor ?? '#262626'}
         onChange={(textColor) => updateData({ ...data, textColor })}
       />
+      <NullableColorInput
+        label={t('global.link-color', 'Link color')}
+        defaultValue={data.linkColor ?? null}
+        onChange={(linkColor) => updateData({ ...data, linkColor })}
+      />
+      <NullableColorInput
+        label={t('global.visited-link-color', 'Visited link color')}
+        defaultValue={data.visitedLinkColor ?? null}
+        onChange={(visitedLinkColor) => updateData({ ...data, visitedLinkColor })}
+      />
     </BaseSidebarPanel>
   );
 }

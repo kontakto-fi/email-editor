@@ -42,6 +42,8 @@ export const EmailLayoutPropsSchema = z.object({
   borderRadius: z.number().optional().nullable(),
   canvasColor: COLOR_SCHEMA,
   textColor: COLOR_SCHEMA,
+  linkColor: COLOR_SCHEMA,
+  visitedLinkColor: COLOR_SCHEMA,
   fontFamily: FONT_FAMILY_SCHEMA,
   childrenIds: z.array(z.string()).optional().nullable(),
   subject: z.string().optional().nullable(),

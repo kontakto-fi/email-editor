@@ -1,9 +1,10 @@
 import React, { CSSProperties, useMemo } from 'react';
 import { z } from 'zod';
 
+import { useLinkColors } from './helpers/link-colors';
 import { useSanitizeForDisplay } from './helpers/render-mode';
 import { DISPLAY_CONTAINMENT_STYLE, sanitizeHtmlForDisplay } from './helpers/sanitize-for-display';
-import { renderInlineMarkdownString } from './text';
+import { getMarkdownWrapperClassName, renderInlineMarkdownString } from './text';
 
 const COLOR_SCHEMA = z
   .string()
@@ -114,13 +115,16 @@ export function Heading({ props, style }: HeadingProps) {
     padding: getPadding(style?.padding),
   };
   const sanitize = useSanitizeForDisplay();
+  const linkColors = useLinkColors();
+  const { linkColor } = linkColors;
   const html = useMemo(() => {
     if (!isMarkdown) return null;
-    const rendered = renderInlineMarkdownString(text);
+    const rendered = renderInlineMarkdownString(text, { linkColor });
     return sanitize ? sanitizeHtmlForDisplay(rendered) : rendered;
-  }, [isMarkdown, text, sanitize]);
+  }, [isMarkdown, text, sanitize, linkColor]);
   const renderProps = isMarkdown
     ? {
+        className: getMarkdownWrapperClassName(linkColors),
         style: sanitize ? { ...hStyle, ...DISPLAY_CONTAINMENT_STYLE } : hStyle,
         dangerouslySetInnerHTML: { __html: html ?? '' },
       }

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, CSSProperties } from 'react';
 import { HeadingProps, HeadingPropsDefaults, renderInlineMarkdownString } from '@blocks';
+import { useLinkColors } from '@blocks/helpers/link-colors';
 import { DISPLAY_CONTAINMENT_STYLE, sanitizeHtmlForDisplay } from '@blocks/helpers/sanitize-for-display';
 import { useCurrentBlockId } from '@editor/editor-block';
 import { setDocument, setLastFocusedEditable, useDocument, useSelectedBlockId } from '@editor/editor-context';
@@ -84,6 +85,7 @@ function getFontSize(level: 'h1' | 'h2' | 'h3') {
 
 export default function HeadingEditor({ style, props }: HeadingProps) {
   const blockId = useCurrentBlockId();
+  const { linkColor } = useLinkColors();
   const selectedBlockId = useSelectedBlockId();
   const document = useDocument();
   const isSelected = selectedBlockId === blockId;
@@ -221,7 +223,7 @@ export default function HeadingEditor({ style, props }: HeadingProps) {
     ? {
         ref: displayRef,
         style: { ...hStyle, ...DISPLAY_CONTAINMENT_STYLE },
-        dangerouslySetInnerHTML: { __html: sanitizeHtmlForDisplay(renderInlineMarkdownString(textContent)) },
+        dangerouslySetInnerHTML: { __html: sanitizeHtmlForDisplay(renderInlineMarkdownString(textContent, { linkColor })) },
       }
     : { ref: displayRef, style: hStyle, children: textContent };
 
