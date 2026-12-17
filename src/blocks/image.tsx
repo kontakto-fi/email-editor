@@ -1,6 +1,7 @@
 import React, { CSSProperties } from 'react';
 import { z } from 'zod';
 
+import { normalizeLinkUrl } from './helpers/link-url';
 import { useSanitizeForDisplay } from './helpers/render-mode';
 import { sanitizeUrlForDisplay } from './helpers/sanitize-for-display';
 
@@ -55,7 +56,7 @@ export function Image({ style, props }: ImageProps) {
   };
 
   const sanitize = useSanitizeForDisplay();
-  const authorLinkHref = props?.linkHref ?? null;
+  const authorLinkHref = normalizeLinkUrl(props?.linkHref ?? null);
   // Display: drop javascript:/data: link targets; export: author's URL as is.
   const linkHref = sanitize ? (sanitizeUrlForDisplay(authorLinkHref) ?? null) : authorLinkHref;
   const width = props?.width ?? undefined;

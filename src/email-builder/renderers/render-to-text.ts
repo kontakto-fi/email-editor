@@ -1,3 +1,4 @@
+import { normalizeLinkUrl } from '../../blocks/helpers/link-url';
 import { evaluateHandlebars, type HandlebarsContext } from '../handlebars';
 import { type TReaderDocument } from '../reader';
 
@@ -116,7 +117,7 @@ function renderHeading(data: any, lines: string[]): void {
 
 function renderButton(data: any, lines: string[]): void {
   const text = data?.props?.text ?? '';
-  const url = data?.props?.url ?? '';
+  const url = normalizeLinkUrl(data?.props?.url ?? '');
 
   if (text && url) {
     lines.push(`${text}: ${url}`);
@@ -131,7 +132,7 @@ function renderButton(data: any, lines: string[]): void {
 function renderImage(data: any, lines: string[]): void {
   const alt = data?.props?.alt ?? '';
   const url = data?.props?.url ?? '';
-  const linkHref = data?.props?.linkHref ?? '';
+  const linkHref = normalizeLinkUrl(data?.props?.linkHref ?? '');
 
   if (alt && linkHref) {
     lines.push(`[${alt}] ${linkHref}`);

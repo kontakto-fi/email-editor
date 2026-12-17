@@ -1,6 +1,7 @@
 import React, { CSSProperties } from 'react';
 import { z } from 'zod';
 
+import { normalizeLinkUrl } from './helpers/link-url';
 import { useSanitizeForDisplay } from './helpers/render-mode';
 import { sanitizeUrlForDisplay } from './helpers/sanitize-for-display';
 
@@ -135,7 +136,8 @@ export const ButtonPropsDefaults = {
 
 export function Button({ style, props }: ButtonProps) {
   const text = props?.text ?? ButtonPropsDefaults.text;
-  const url = props?.url ?? ButtonPropsDefaults.url;
+  // "www.example.com" would otherwise resolve relative to the page showing the email.
+  const url = normalizeLinkUrl(props?.url ?? ButtonPropsDefaults.url);
   // In a live DOM a javascript:/data: URL must not become a clickable link on
   // the host's origin; the exported email keeps the author's URL.
   const sanitize = useSanitizeForDisplay();
